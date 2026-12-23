@@ -26,7 +26,7 @@ Unlike many custom cards, this one requires no external dependencies — no char
 - **Reorderable sections** — choose which order Doors & windows, Charging, Service & health, Trip data, Position, Consumption stats, Distance driven, and Lease budget appear in, via the visual editor's up/down list
 - **Multiple vehicles** in one card, each configured independently
 - Visual (GUI) editor — no YAML required to get started
-- UI auto-translates to your Home Assistant language — English or Swedish (falls back to English)
+- UI auto-translates to your Home Assistant language — English, Spanish or Swedish (falls back to English)
 - Theme-aware — uses Home Assistant's own CSS variables, matches your light or dark theme automatically
 - Registers with `window.customCards` for the HA card picker
 
@@ -226,6 +226,10 @@ No extrapolation and no tolerance band involved — just that day's actual dista
 ---
 
 ## Changelog
+
+### Unreleased
+
+- **Spanish translation** ([#3](https://github.com/johro897/volvo-cars-card/issues/3)): the card's and visual editor's own text now shows in Spanish when Home Assistant is set to Spanish. The "over/under daily budget" hover text on the Lease budget's "Last 7 days" bars was hard-coded in English and is now translated in every language.
 
 ### 1.2.0 (2026-11-22)
 
