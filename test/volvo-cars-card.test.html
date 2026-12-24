@@ -898,6 +898,50 @@ assert("#18: a unit with markup does not become an element in the fuel amount", 
 assert("#18: the escaped fuel-amount unit is still shown as text", evilRoot.textContent.includes('<b id="probe_fuel">x</b>'));
 assert("#20: a unit cannot break out of the chart bar titles (Distance driven and Lease)", !evilRoot.querySelector("#probe_title"));
 
+// --- #3: Spanish translation. Uses a regional code (es-ES) so the fallback to
+// the primary language is covered too, and an over-the-limit lease so the
+// summary doesn't depend on today's date. ---
+const esHass = {
+  ...hass,
+  states: { ...states, "binary_sensor.xc60_door_fl": state("binary_sensor.xc60_door_fl", "on") },
+  language: "es-ES",
+  locale: { language: "es-ES" },
+};
+const cardEs = document.createElement("volvo-cars-card");
+stage.appendChild(cardEs);
+cardEs.setConfig({
+  vehicles: [
+    { device_id: "dev_xc60", name: "XC60", lease_annual_limit_km: 8000, lease_start_date: "2026-01-01", lease_start_odometer_km: 2000 },
+    { device_id: "dev_v60", name: "V60" },
+  ],
+});
+cardEs.hass = esHass;
+["dev_xc60:service", "dev_xc60:trip", "dev_xc60:lease", "dev_v60:service"].forEach((k) => cardEs._expanded.set(k, true));
+cardEs._odoHistory.set("dev_xc60", { distances: [30, 60, 40, 80, 20, 70, 50], fetchedAt: Date.now(), fetching: false });
+cardEs._history.set("dev_xc60", { values: [15, 17, 16, 19, 18], fetchedAt: Date.now(), fetching: false });
+cardEs._render();
+const esV = cardEs.shadowRoot.querySelectorAll(".vc-vehicle");
+const esText = Array.from(esV).map((v) => v.textContent).join(" ");
+["Bloqueado", "Desbloqueado", "Puertas y ventanillas", "Carga", "Mantenimiento y estado", "Datos de viaje", "Distancia recorrida · últimos 7 d", "Media · 7 d", "En casa", "8420 km por encima del límite", "km restantes este año"].forEach((txt) =>
+  assert(`#3: Spanish card shows "${txt}"`, esText.includes(txt)));
+assert("#3: open doors and flaps are listed in Spanish", esText.includes("Puerta delantera izquierda sin cerrar") && esText.includes("Tapa de combustible/carga sin cerrar"));
+assert("#3: Spanish card has no leftover English section titles", !/Doors|Charging|Service|Trip|Distance|Lease|Avg|Locked/.test(esText));
+const esBarTitles = Array.from(esV[0].querySelectorAll("svg rect title")).map((el) => el.textContent);
+assert("#3: daily-budget bar tooltips are translated too", esBarTitles.some((txt) => txt.includes("80 km (por encima del presupuesto diario)")) && esBarTitles.some((txt) => txt.includes("20 km (por debajo del presupuesto diario)")) && !esBarTitles.some((txt) => txt.includes("daily budget")));
+const esWeekdays = Array.from(esV[0].querySelector(".vc-chart-daylabels").children).map((el) => el.textContent);
+assert("#3: weekday labels are Spanish", esWeekdays.some((d) => d.startsWith("lun")) && esWeekdays.some((d) => d.startsWith("dom")));
+
+cardEs.hass = { ...esHass, language: "sv", locale: { language: "sv" } };
+cardEs._render();
+const svBarTitles = Array.from(cardEs.shadowRoot.querySelectorAll("svg rect title")).map((el) => el.textContent);
+assert("#3: daily-budget bar tooltips are translated in Swedish as well", svBarTitles.some((txt) => txt.includes("över daglig budget")) && svBarTitles.some((txt) => txt.includes("under daglig budget")));
+
+const editorEs = document.createElement("volvo-cars-card-editor");
+stage.appendChild(editorEs);
+editorEs.setConfig({ vehicles: [{ device_id: "dev_xc60" }] });
+editorEs.hass = esHass;
+assert("#3: the editor is translated to Spanish", ["Vehículos", "Orden de las secciones", "Unidad de consumo de combustible"].every((txt) => editorEs.shadowRoot.textContent.includes(txt)));
+
 // --- Render summary ------------------------------------------------
 const list = document.getElementById("results");
 results.forEach((r) => {
